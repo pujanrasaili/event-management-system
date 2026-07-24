@@ -4,6 +4,7 @@ const cors = require("cors");
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const eventRoutes = require("./routes/eventRoutes");
+const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 
 // Connect to MongoDB Atlas
 connectDB();
@@ -22,10 +23,12 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/events", eventRoutes);
 
-// 404 handler
-app.use((req, res) => {
-  res.status(404).json({ message: "Route not found" });
-});
+// 404 handler — catches any request that didn't match a route above
+app.use(notFound);
+
+// Global error handler — MUST be the very last app.use(). Catches every
+// error thrown or passed via next(error) from anywhere in the app.
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
