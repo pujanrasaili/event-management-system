@@ -12,8 +12,6 @@ const handleValidationErrors = (req, res, next) => {
 };
 
 // Rules for POST /api/auth/register
-// Each line is a small, readable "rule" — express-validator runs them all,
-// then handleValidationErrors checks if any failed.
 const registerValidationRules = [
   body("name")
     .trim()
@@ -28,7 +26,7 @@ const registerValidationRules = [
     .withMessage("Email is required")
     .isEmail()
     .withMessage("Please provide a valid email address")
-    .normalizeEmail(), // converts "John@Example.com" -> "john@example.com"
+    .normalizeEmail(),
 
   body("password")
     .notEmpty()
@@ -40,8 +38,6 @@ const registerValidationRules = [
 ];
 
 // Rules for POST /api/auth/login
-// Login needs lighter checks — we just need to know something was submitted,
-// the actual password check happens against the hashed value in the database.
 const loginValidationRules = [
   body("email").trim().notEmpty().withMessage("Email is required").isEmail().withMessage("Please provide a valid email address"),
 

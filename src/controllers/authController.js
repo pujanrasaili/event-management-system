@@ -48,8 +48,6 @@ const loginUser = asyncHandler(async (req, res) => {
 // @route   GET /api/auth/me
 // @access  Private (requires token)
 const getMe = asyncHandler(async (req, res) => {
-  // req.user was already fetched and attached by the "protect" middleware,
-  // using the id stored inside the JWT token — no email/password needed here.
   res.json(req.user);
 });
 
@@ -68,13 +66,9 @@ const updateProfile = asyncHandler(async (req, res) => {
 
   const { name, email, password } = req.body;
 
-  // Only overwrite a field if it was actually sent in the request body.
-  // This is what makes it a "partial update" — sending just { name: "X" }
-  // leaves email and password completely untouched.
   if (name) user.name = name;
 
   if (email && email !== user.email) {
-    // Changing email? Make sure no OTHER user already has it.
     const emailTaken = await User.findOne({ email });
     if (emailTaken) {
       throw new AppError("Email already in use by another account", 400);
@@ -83,8 +77,8 @@ const updateProfile = asyncHandler(async (req, res) => {
   }
 
   if (password) {
-    // Just assign it — the pre("save") hook in User.js automatically
-    // detects this change (isModified("password")) and hashes it for us.
+    // The pre("save") hook in User.js automatically detects this change
+    // and hashes it — we don't need to do anything extra here.
     user.password = password;
   }
 
@@ -94,7 +88,7 @@ const updateProfile = asyncHandler(async (req, res) => {
     _id: updatedUser._id,
     name: updatedUser.name,
     email: updatedUser.email,
-    token: generateToken(updatedUser._id), // fresh token, in case email changed
+    token: generateToken(updatedUser._id),
   });
 });
 
