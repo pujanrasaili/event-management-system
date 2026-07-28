@@ -23,12 +23,57 @@ const createEvent = asyncHandler(async (req, res) => {
   res.status(201).json(event);
 });
 
-// @desc    Get all events
-// @route   GET /api/events
+// @desc    Get all events (supports filtering & pagination via query string)
+// @route   GET /api/events?location=Kathmandu&title=meetup&page=1&limit=10
 // @access  Public
 const getEvents = asyncHandler(async (req, res) => {
-  const events = await Event.find().populate("organizer", "name email").sort({ date: 1 });
-  res.json(events);
+  // --- FILTERING ---
+  // Start with an empty filter object, then add conditions only for
+  // query params that were actually provided in the URL.
+  const filter = {};
+
+  if (req.query.location) {
+    // "i" = case-insensitive, so "kathmandu" also matches "Kathmandu".
+    // We use a regex instead of exact match so partial text also works,
+    // e.g. ?location=kath matches "Kathmandu".
+    filter.location = { $regex: req.query.location, $options: "i" };
+  }
+
+  if (req.query.title) {
+    filter.title = { $regex: req.query.title, $options: "i" };
+  }
+
+  // Optional date range: ?dateFrom=2026-08-01&dateTo=2026-08-31
+  if (req.query.dateFrom || req.query.dateTo) {
+    filter.date = {};
+    if (req.query.dateFrom) filter.date.$gte = new Date(req.query.dateFrom);
+    if (req.query.dateTo) filter.date.$lte = new Date(req.query.dateTo);
+  }
+
+  // --- PAGINATION ---
+  // Convert query strings to numbers, with sensible defaults.
+  // Number("abc") would give NaN, so we fall back to defaults using || .
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+  const skip = (page - 1) * limit;
+
+  // Run the actual filtered + paginated query...
+  const events = await Event.find(filter)
+    .populate("organizer", "name email")
+    .sort({ date: 1 })
+    .skip(skip)
+    .limit(limit);
+
+  // ...and separately count how many TOTAL results match the filter
+  // (ignoring pagination), so the frontend knows how many pages exist.
+  const totalEvents = await Event.countDocuments(filter);
+
+  res.json({
+    events,
+    page,
+    totalPages: Math.ceil(totalEvents / limit),
+    totalEvents,
+  });
 });
 
 // @desc    Get single event by id
