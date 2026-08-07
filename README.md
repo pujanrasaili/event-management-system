@@ -121,3 +121,6 @@ curl http://localhost:5000/api/events
 ```
 
 You can also test with **Postman** or **Thunder Client** (VS Code extension) instead of curl.
+
+## 👨‍💻 Author
+**Pujan Rasaili**
