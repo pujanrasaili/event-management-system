@@ -97,6 +97,47 @@ For the **private** route, send the token in the header:
 Authorization: Bearer <your_token_here>
 ```
 
+## Automated API tests
+
+The integration tests use Node.js's built-in test runner and a dedicated
+local MongoDB instance. They cover authentication, password hashing,
+profile management, event CRUD, filtering, pagination, authorization,
+and production error responses.
+
+### Run tests locally
+
+Use Node.js 24 and MongoDB 8.3. Start a separate MongoDB instance in
+PowerShell:
+
+```powershell
+$dbPath = Join-Path $env:TEMP ("event-api-tests-" + [guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $dbPath | Out-Null
+mongod --dbpath "$dbPath" --port 27028 --bind_ip 127.0.0.1
+```
+
+If port 27028 is already in use, verify that it belongs to a dedicated
+test instance before proceeding.
+
+In another terminal, from the project directory:
+
+```bash
+npm ci --ignore-scripts
+npm test
+```
+
+The tests start and stop their own API server, generate a temporary JWT
+secret, and use a randomly named test database that is removed after
+execution. No MongoDB Atlas credentials or application `.env` file
+are required.
+
+Stop the temporary MongoDB instance when testing is complete.
+
+### Continuous integration
+
+The API CI workflow runs integration tests and a dependency audit on
+pushes to main and pull requests targeting main. It uses an isolated
+MongoDB service container and does not require production credentials.
+
 ## Example: Testing with curl
 
 ```bash
