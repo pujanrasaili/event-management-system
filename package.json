@@ -1,7 +1,7 @@
 {
   "name": "event-management-system",
   "version": "1.0.0",
-  "description": "",
+  "description": "Backend API for managing events, built with Node.js, Express and MongoDB.",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
@@ -9,7 +9,7 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
-  "author": "",
+  "author": "Pujan Rasaili",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",
