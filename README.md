@@ -63,7 +63,7 @@ JWT_SECRET=any_long_random_string
 ## 4. Run the server
 
 ```bash
-npm run dev     # with nodemon (auto-restart), or
+npm run dev     # with Node.js watch mode (auto-restart), or
 npm start        # plain node
 ```
 
