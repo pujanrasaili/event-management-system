@@ -35,7 +35,7 @@ Event Management System/
 
 1. Go to https://www.mongodb.com/cloud/atlas and create a free cluster.
 2. Under **Database Access**, create a database user (username + password).
-3. Under **Network Access**, add your IP (or `0.0.0.0/0` to allow access from anywhere, fine for learning).
+3. Under **Network Access**, add only your current IP address for local development. For a deployed API, allow only the trusted IP addresses or network ranges required by the hosting environment. Avoid allowing access from all IP addresses (`0.0.0.0/0`).
 4. Click **Connect > Drivers**, copy the connection string. It looks like:
    ```
    mongodb+srv://<username>:<password>@<cluster-url>/?retryWrites=true&w=majority
